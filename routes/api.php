@@ -1,0 +1,60 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AdminController;
+use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\OperationsController;
+use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\PrivateFileController;
+use App\Http\Controllers\Api\V1\ReportController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function () {
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::get('/permissions', [PermissionController::class, 'index']);
+        Route::post('/permissions', [PermissionController::class, 'store']);
+        Route::post('/permissions/{id}/verify', [PermissionController::class, 'verify']);
+        Route::get('/permissions/{id}/document', [PermissionController::class, 'document']);
+        Route::get('/schedules', [OperationsController::class, 'schedules']);
+        Route::post('/schedules', [OperationsController::class, 'createSchedule']);
+        Route::put('/schedules/{id}', [OperationsController::class, 'updateSchedule']);
+        Route::post('/teaching-sessions', [OperationsController::class, 'createSession']);
+        Route::get('/teaching-sessions', [OperationsController::class, 'sessions']);
+        Route::post('/teaching-sessions/{id}/teacher-attendance', [OperationsController::class, 'teacherAttendance']);
+        Route::post('/teaching-sessions/{id}/subject-attendance', [OperationsController::class, 'subjectAttendance']);
+        Route::post('/teaching-sessions/{id}/journal', [OperationsController::class, 'journal']);
+        Route::get('/assignments', [OperationsController::class, 'assignments']);
+        Route::get('/teaching-journals', [OperationsController::class, 'journals']);
+        Route::get('/classes/{classId}/attendance', [OperationsController::class, 'classAttendance']);
+        Route::post('/teaching-sessions/{id}/assignments', [OperationsController::class, 'createAssignment']);
+        Route::post('/assignments/{id}/distribute', [OperationsController::class, 'distributeAssignment']);
+        Route::post('/daily-attendance', [OperationsController::class, 'dailyAttendance']);
+        Route::post('/daily-attendance/{id}/correct', [OperationsController::class, 'correctDailyAttendance']);
+        Route::post('/subject-attendance/{id}/correct', [OperationsController::class, 'correctSubjectAttendance']);
+        Route::get('/violations', [OperationsController::class, 'violations']);
+        Route::post('/violations', [OperationsController::class, 'createViolation']);
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+        Route::get('/reports/daily-attendance', [ReportController::class, 'dailyAttendance']);
+        Route::get('/reports/class-activity', [ReportController::class, 'classActivity']);
+        Route::get('/reports/teacher-attendance', [ReportController::class, 'teacherAttendance']);
+        Route::get('/reports/monthly-attendance', [ReportController::class, 'dailyAttendance']);
+        Route::get('/reports/semester-attendance', [ReportController::class, 'dailyAttendance']);
+        Route::get('/assignments/{id}/document', [PrivateFileController::class, 'assignment']);
+        Route::get('/violations/{id}/evidence', [PrivateFileController::class, 'violation']);
+        Route::get('/master-data/{resource}', [AdminController::class, 'masterData']);
+        Route::post('/master-data/{resource}', [AdminController::class, 'storeMasterData']);
+        Route::patch('/master-data/{resource}/{id}', [AdminController::class, 'updateMasterData']);
+        Route::delete('/master-data/{resource}/{id}', [AdminController::class, 'deleteMasterData']);
+        Route::get('/admin/users', [AdminController::class, 'users']);
+        Route::get('/admin/audit-logs', [AuditLogController::class, 'index']);
+        Route::post('/admin/users', [AdminController::class, 'storeUser']);
+        Route::patch('/admin/users/{uuid}', [AdminController::class, 'updateUser']);
+        Route::post('/admin/classes/{classId}/assignments/{role}', [AdminController::class, 'changeClassAssignment']);
+        Route::post('/admin/class-members', [AdminController::class, 'enrollStudent']);
+    });
+});
